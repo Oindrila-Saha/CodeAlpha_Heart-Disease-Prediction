@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" role="img" aria-labelledby="title desc">
+  <title id="title">Decorative ECG waveform</title>
+  <desc id="desc">A decorative ECG-style line on a soft grid. It is not a real recording.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#efdad7" stroke-width="1"/></pattern>
+    <linearGradient id="line" x1="31" y1="91" x2="409" y2="91" gradientUnits="userSpaceOnUse"><stop stop-color="#eba29a"/><stop offset=".5" stop-color="#de6f75"/><stop offset="1" stop-color="#e89c8a"/></linearGradient>
+  </defs>
+  <rect x="18" y="23" width="404" height="134" rx="12" fill="#fff9f7"/>
+  <rect x="18" y="23" width="404" height="134" rx="12" fill="url(#grid)" opacity=".8"/>
+  <path d="M31 93h75l14-2 12-18 16 52 21-81 19 57 13-14 15 6h69l15-3 13-20 17 47 17-33 13 9h43" fill="none" stroke="url(#line)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="168" cy="44" r="5" fill="#fff" stroke="#de6f75" stroke-width="3"/>
+  <circle cx="309" cy="132" r="5" fill="#fff" stroke="#de6f75" stroke-width="3"/>
+</svg>

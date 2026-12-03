@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="CardioPredict educational heart-disease model dashboard.">
+  <title>CardioPredict | Heart Health Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script id="dashboard-data" type="application/json">{{ dashboard|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="CardioPredict home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 27S4 20 4 11.5A6.5 6.5 0 0 1 16 8.4a6.5 6.5 0 0 1 12 3.1C28 20 16 27 16 27Z"/><path class="brand-pulse" d="M7.5 16h5l2-4 3.1 8 2.2-4h5.2"/></svg>
+        </span>
+        <span>Cardio<span class="brand-light">Predict</span><small>HEALTH ANALYTICS</small></span>
+      </a>
+
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span> Overview</a>
+        <a class="nav-link" href="#assessment"><span class="nav-icon">＋</span> New assessment</a>
+        <a class="nav-link" href="#insights"><span class="nav-icon">▥</span> Data insights</a>
+        <a class="nav-link" href="#education"><span class="nav-icon">♡</span> Heart health</a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <span class="note-icon">i</span>
+        <div><strong>Educational tool</strong><p>Model output is not a medical diagnosis or care recommendation.</p></div>
+      </div>
+      <div class="sidebar-footer"><span class="status-dot"></span> Local model ready</div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-right">
+          <span class="dataset-chip"><span class="status-dot"></span> Expanded cohort</span>
+          <span class="avatar" aria-hidden="true">CP</span>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> HEART HEALTH ANALYTICS</div>
+            <h1>Understand the data.<br><span>Explore the model.</span></h1>
+            <p>A transparent, educational dashboard for exploring a trained heart-disease classification model and its source dataset.</p>
+            <a class="primary-link" href="#assessment">Start an assessment <span aria-hidden="true">→</span></a>
+            <div class="hero-footnote"><span aria-hidden="true">✦</span> Built from the project's expanded heart dataset</div>
+          </div>
+          <div class="hero-art">
+            <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+            <img src="{{ url_for('static', filename='images/heart-anatomy.svg') }}" alt="Stylized heart illustration with vessels">
+            <div class="pulse-card"><span class="pulse-label">CARDIAC SIGNAL</span><svg viewBox="0 0 170 42" role="img" aria-label="Decorative ECG line"><path d="M2 23h34l9-15 13 29 13-22 8 8h23l8-14 11 22 9-8h38"/></svg></div>
+            <span class="art-caption">Illustrative artwork · not a clinical image</span>
+          </div>
+          <div class="hero-grid-pattern" aria-hidden="true"></div>
+        </section>
+
+        <section class="section-block" aria-labelledby="snapshot-heading">
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">DATASET SNAPSHOT</div><h2 id="snapshot-heading">Your project, at a glance</h2></div>
+            <span class="section-meta">Source: heart_cleaned_920.csv</span>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card">
+              <div class="stat-icon teal-icon">▦</div><div class="stat-label">Dataset records</div>
+              <div class="stat-value">{{ "{:,}".format(dashboard.records) }}</div>
+              <div class="stat-foot">Rows in the cleaned project dataset</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon purple-icon">◷</div><div class="stat-label">Average age</div>
+              <div class="stat-value">{{ dashboard.mean_age }} <small>years</small></div>
+              <div class="stat-foot">Median: {{ dashboard.median_age }} years</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon coral-icon">♡</div><div class="stat-label">Target class 1</div>
+              <div class="stat-value">{{ dashboard.target_percentages[1] }}<small>%</small></div>
+              <div class="stat-foot">Share in this dataset only</div>
+            </article>
+            <article class="stat-card model-stat">
+              <div class="stat-icon blue-icon">⌘</div><div class="stat-label">Active model</div>
+              <div class="stat-value model-name">{{ dashboard.active_model }}</div>
+              <div class="stat-foot">Loaded from heart_disease_model_expanded.joblib</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block" id="assessment" aria-labelledby="assessment-heading">
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">MODEL EXPLORER</div><h2 id="assessment-heading">Enter dataset features</h2><p class="section-description">Provide the 11 inputs expected by the saved model pipeline.</p></div>
+            <span class="pipeline-tag"><span class="status-dot"></span> Preprocessing pipeline preserved</span>
+          </div>
+          <div class="assessment-layout">
+            <form class="assessment-card" id="prediction-form" novalidate>
+              <div class="form-intro">
+                <div class="form-icon">✚</div>
+                <div><h3>Feature assessment</h3><p>Use coded values matching the training dataset.</p></div>
+                <span class="required-tag">11 REQUIRED INPUTS</span>
+              </div>
+
+              <fieldset class="field-group">
+                <legend><span class="legend-number">01</span> Personal profile</legend>
+                <div class="field-grid two-col">
+                  <label class="field" for="age"><span>Age <i>years</i></span>
+                    <input id="age" name="age" type="number" min="1" max="120" step="1" placeholder="e.g. 54" required>
+                    <small>Whole years</small>
+                  </label>
+                  <label class="field" for="sex"><span>Sex <i>dataset code</i></span>
+                    <select id="sex" name="sex" required><option value="" selected disabled>Select a code</option><option value="0">0</option><option value="1">1</option></select>
+                    <small>Use the original 0 / 1 coding</small>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-group">
+                <legend><span class="legend-number">02</span> Measurements &amp; symptoms</legend>
+                <div class="field-grid two-col">
+                  <label class="field" for="trestbps"><span>Resting blood pressure <i>mm Hg</i></span>
+                    <input id="trestbps" name="trestbps" type="number" min="50" max="300" step="1" placeholder="e.g. 130" required>
+                    <small>Recorded at rest</small>
+                  </label>
+                  <label class="field" for="chol"><span>Serum cholesterol <i>mg/dL</i></span>
+                    <input id="chol" name="chol" type="number" min="50" max="700" step="1" placeholder="e.g. 220" required>
+                    <small>Dataset measurement</small>
+                  </label>
+                  <label class="field" for="cp"><span>Chest pain type <i>dataset code</i></span>
+                    <select id="cp" name="cp" required><option value="" selected disabled>Select a code</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+                    <small>Categories are kept in source coding</small>
+                  </label>
+                  <label class="field" for="fbs"><span>Fasting blood sugar &gt; 120 mg/dL <i>dataset code</i></span>
+                    <select id="fbs" name="fbs" required><option value="" selected disabled>Select a code</option><option value="0">0</option><option value="1">1</option></select>
+                    <small>0 = no · 1 = yes in source coding</small>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-group">
+                <legend><span class="legend-number">03</span> Cardiac test features</legend>
+                <div class="field-grid two-col">
+                  <label class="field" for="restecg"><span>Resting ECG <i>dataset code</i></span>
+                    <select id="restecg" name="restecg" required><option value="" selected disabled>Select a code</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+                    <small>Original coded category</small>
+                  </label>
+                  <label class="field" for="thalach"><span>Maximum heart rate <i>bpm</i></span>
+                    <input id="thalach" name="thalach" type="number" min="40" max="250" step="1" placeholder="e.g. 150" required>
+                    <small>Maximum achieved</small>
+                  </label>
+                  <label class="field" for="exang"><span>Exercise-induced angina <i>dataset code</i></span>
+                    <select id="exang" name="exang" required><option value="" selected disabled>Select a code</option><option value="0">0</option><option value="1">1</option></select>
+                    <small>0 = no · 1 = yes in source coding</small>
+                  </label>
+                  <label class="field" for="oldpeak"><span>Oldpeak <i>ST depression</i></span>
+                    <input id="oldpeak" name="oldpeak" type="number" min="-5" max="15" step="0.1" placeholder="e.g. 1.2" required>
+                    <small>Numeric value; decimals accepted</small>
+                  </label>
+                  <label class="field" for="slope"><span>ST segment slope <i>dataset code</i></span>
+                    <select id="slope" name="slope" required><option value="" selected disabled>Select a code</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+                    <small>Original coded category</small>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button class="submit-button" type="submit"><span class="button-label">Run model assessment</span><span aria-hidden="true">→</span></button>
+                <span class="form-privacy"><span aria-hidden="true">◇</span> Inputs are processed locally by this app.</span>
+              </div>
+              <div class="form-message" id="form-message" role="alert" hidden></div>
+            </form>
+
+            <aside class="assessment-aside">
+              <div class="aside-card process-card">
+                <div class="aside-card-heading"><span class="mini-icon">⌁</span><h3>How it works</h3></div>
+                <div class="process-step"><span>1</span><p><strong>Enter dataset features</strong><small>11 values, using project coding</small></p></div>
+                <div class="process-line"></div>
+                <div class="process-step"><span>2</span><p><strong>Saved pipeline processes</strong><small>Original imputation, scaling &amp; encoding</small></p></div>
+                <div class="process-line"></div>
+                <div class="process-step"><span>3</span><p><strong>Review model output</strong><small>Scores are not a personal risk estimate</small></p></div>
+              </div>
+              <div class="aside-card illustration-card">
+                <img src="{{ url_for('static', filename='images/coronary-flow.svg') }}" alt="Educational schematic of coronary blood flow">
+                <div><span class="eyebrow muted-eyebrow">LEARN THE BASICS</span><h3>Heart &amp; coronary flow</h3><p>Explore a simplified illustration in the heart health section.</p><a href="#education">Explore education <span aria-hidden="true">→</span></a></div>
+              </div>
+              <div class="aside-disclaimer"><span>!</span><p><strong>Not for diagnosis.</strong> A model output cannot replace a qualified healthcare professional.</p></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="result-section" id="results" aria-labelledby="results-heading" hidden>
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">ASSESSMENT OUTPUT</div><h2 id="results-heading">Model result</h2><p class="section-description">Output from the saved model for the values submitted above.</p></div>
+            <button type="button" class="download-button" id="download-report">↓ Download report</button>
+          </div>
+          <div class="result-card">
+            <div class="result-summary">
+              <div class="result-mark" id="result-mark" aria-hidden="true">♡</div>
+              <div><div class="result-overline">CLASSIFICATION OUTPUT</div><h3 id="result-label">—</h3><p id="result-model">—</p></div>
+              <div class="result-note">Model classification only<br><strong>Not a diagnosis or risk assessment</strong></div>
+            </div>
+            <div class="score-grid">
+              <article class="score-card">
+                <div class="score-top"><span>Class 0</span><span>No-disease class</span></div>
+                <div class="gauge" id="gauge-0" style="--score:0deg"><div class="gauge-inner"><strong id="score-0">—</strong><small>model score</small></div></div>
+                <div class="score-foot">Model-estimated class score</div>
+              </article>
+              <article class="score-card">
+                <div class="score-top"><span>Class 1</span><span>Disease-present class</span></div>
+                <div class="gauge gauge-coral" id="gauge-1" style="--score:0deg"><div class="gauge-inner"><strong id="score-1">—</strong><small>model score</small></div></div>
+                <div class="score-foot">Model-estimated class score</div>
+              </article>
+            </div>
+            <p class="score-disclaimer">Scores are the saved classifier's predict_proba output. They are not validated clinical probabilities and should not guide medical decisions.</p>
+          </div>
+        </section>
+
+        <section class="section-block" id="insights" aria-labelledby="insights-heading">
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">PROJECT DATA</div><h2 id="insights-heading">Explore the cohort</h2><p class="section-description">Charts below are computed from the project's cleaned dataset and stored model comparison file.</p></div>
+            <span class="section-meta">Descriptive project data · not population estimates</span>
+          </div>
+          <div class="chart-grid">
+            <article class="chart-card chart-large">
+              <div class="chart-heading"><div><h3>Target class distribution</h3><p>Records by target label in the cleaned dataset</p></div><span class="chart-tag">N = {{ "{:,}".format(dashboard.records) }}</span></div>
+              <div class="chart-canvas chart-doughnut"><canvas id="target-chart" aria-label="Target class distribution chart"></canvas></div>
+              <div class="chart-legend"><span><i class="legend-swatch swatch-teal"></i> Class 0 · {{ dashboard.target_counts[0] }}</span><span><i class="legend-swatch swatch-coral"></i> Class 1 · {{ dashboard.target_counts[1] }}</span></div>
+            </article>
+            <article class="chart-card">
+              <div class="chart-heading"><div><h3>Target by age band</h3><p>Observed record counts, not rates</p></div></div>
+              <div class="chart-canvas"><canvas id="age-chart" aria-label="Dataset target counts by age group"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <div class="chart-heading"><div><h3>Records by source</h3><p>Hospital datasets in the project cohort</p></div></div>
+              <div class="chart-canvas"><canvas id="source-chart" aria-label="Record counts by dataset source"></canvas></div>
+            </article>
+            <article class="chart-card">
+              <div class="chart-heading"><div><h3>Chest pain code counts</h3><p>Feature coding as present in the dataset</p></div></div>
+              <div class="chart-canvas"><canvas id="pain-chart" aria-label="Counts of chest pain feature codes"></canvas></div>
+            </article>
+            <article class="chart-card chart-wide">
+              <div class="chart-heading"><div><h3>Stored model comparison</h3><p>Scores from expanded_model_comparison.csv; metrics reflect its recorded evaluation split.</p></div><span class="chart-tag">RECORDED METRICS</span></div>
+              <div class="chart-canvas chart-performance"><canvas id="performance-chart" aria-label="Recorded model performance comparison"></canvas></div>
+              <div class="metric-note">These are stored evaluation metrics, not a live re-evaluation of the currently loaded final model.</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block education-section" id="education" aria-labelledby="education-heading">
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">LEARN &amp; UNDERSTAND</div><h2 id="education-heading">Heart health, in context</h2><p class="section-description">Simple educational illustrations and notes about the concepts represented in the project.</p></div>
+            <span class="section-meta">Illustrative only · not clinical guidance</span>
+          </div>
+          <div class="education-grid">
+            <article class="education-card">
+              <div class="education-image heart-image"><img src="{{ url_for('static', filename='images/heart-anatomy.svg') }}" alt="Stylized heart and major vessels diagram"></div>
+              <div class="education-copy"><span class="edu-index">01 / ANATOMY</span><h3>The heart</h3><p>The heart pumps blood through the circulatory system. This simplified artwork is intended to orient, not to show clinical anatomy in detail.</p></div>
+            </article>
+            <article class="education-card">
+              <div class="education-image flow-image"><img src="{{ url_for('static', filename='images/coronary-flow.svg') }}" alt="Schematic coronary artery with a highlighted narrowed segment"></div>
+              <div class="education-copy"><span class="edu-index">02 / CORONARY FLOW</span><h3>Coronary arteries</h3><p>Coronary arteries supply the heart muscle. The illustration is schematic and does not represent an individual's arteries or a diagnosis.</p></div>
+            </article>
+            <article class="education-card">
+              <div class="education-image ecg-image"><img src="{{ url_for('static', filename='images/ecg-wave.svg') }}" alt="Decorative ECG waveform illustration"></div>
+              <div class="education-copy"><span class="edu-index">03 / ECG</span><h3>ECG signals</h3><p>An electrocardiogram records electrical activity. The line shown is decorative and is not a real tracing or a medical interpretation.</p></div>
+            </article>
+          </div>
+          <div class="feature-note">
+            <div class="feature-note-icon">i</div>
+            <div><strong>About the input features</strong><p>The form accepts the 11 columns expected by the saved pipeline. Several are encoded categories from the original dataset; their codes are kept as-is rather than assigned new clinical meanings. Features omitted during model training, including ca and thal, are not requested.</p></div>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <a class="footer-brand" href="#overview">CardioPredict</a>
+          <span>Educational machine-learning demonstration · Not for diagnosis, treatment, or emergency use.</span>
+          <a href="#overview">Back to top ↑</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-backdrop" id="mobile-backdrop"></div>
+</body>
+</html>
